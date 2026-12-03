@@ -4,22 +4,30 @@ Um botão nas Configurações rápidas do Android que liga/desliga o **modo dese
 e a **depuração USB/Wi-Fi** com um toque.
 
 Feito para apps que se recusam a abrir com o modo desenvolvedor ligado (ex.: gov.br):
-desliga, usa o app, religa. Ao religar, a depuração USB e por Wi-Fi voltam exatamente
-como estavam. As demais opções de desenvolvedor não são mexidas.
+desliga, usa o app, religa. As demais opções de desenvolvedor não são mexidas.
 
-Sem rede, sem tela, sem permissões além de `WRITE_SECURE_SETTINGS`.
+Na tela do app você escolhe o que ligar junto com o modo desenvolvedor:
+
+- Depuração USB (padrão)
+- Depuração por Wi-Fi
+- Desativar restrição de processos secundários (o "phantom process killer" do Android 12+)
+
+Sem rede e sem permissões além de `WRITE_SECURE_SETTINGS`.
 
 ## Instalar
 
 1. Instale o APK (Releases deste repositório, ou pelo [Obtainium](https://github.com/ImranR98/Obtainium)
    apontando para a URL do repositório).
-2. Com o celular conectado por ADB, conceda a permissão (uma vez só):
-   ```bash
-   adb shell pm grant io.github.higorhgon.devmodetoggle android.permission.WRITE_SECURE_SETTINGS
-   ```
+2. Conceda a permissão `WRITE_SECURE_SETTINGS` (uma vez só), de um dos jeitos:
+   - **Pelo [Shizuku](https://shizuku.rikka.app/)**, no próprio celular: com o Shizuku rodando,
+     abra o app (ou toque no botão) e aceite o pedido do Shizuku. Depois disso o Shizuku não é mais necessário.
+   - **Pelo computador**, com o celular conectado por ADB:
+     ```bash
+     adb shell pm grant io.github.higorhgon.devmodetoggle android.permission.WRITE_SECURE_SETTINGS
+     ```
 3. Edite as Configurações rápidas e arraste o botão **Modo dev** para a barra.
 
-Sem a permissão, o botão mostra "Sem permissão" e, ao tocar, exibe o comando acima.
+Sem a permissão, o botão mostra "Sem permissão" e, ao tocar, abre a tela que pede a permissão.
 
 ## Compilar localmente
 

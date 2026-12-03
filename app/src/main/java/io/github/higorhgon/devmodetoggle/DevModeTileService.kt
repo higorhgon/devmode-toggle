@@ -1,19 +1,19 @@
 package io.github.higorhgon.devmodetoggle
 
 import android.Manifest
+import android.annotation.SuppressLint
+import android.app.PendingIntent
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
-import android.widget.Toast
 
 class DevModeTileService : TileService() {
 
     private val toggle by lazy {
-        DevModeToggle(
-            system = GlobalSettingsStore(contentResolver),
-            saved = PreferencesStore(getSharedPreferences("estado", MODE_PRIVATE)),
-        )
+        val options = AutoOptionsStore(getSharedPreferences(PREFS, MODE_PRIVATE))
+        DevModeToggle(GlobalSettingsStore(contentResolver), options::load)
     }
 
     override fun onStartListening() = updateTile()
@@ -21,14 +21,26 @@ class DevModeTileService : TileService() {
     override fun onClick() {
         if (hasPermission()) {
             toggle.toggle()
+            updateTile()
         } else {
-            Toast.makeText(
-                this,
-                getString(R.string.instrucao_permissao, packageName),
-                Toast.LENGTH_LONG,
-            ).show()
+            openSetup()
         }
-        updateTile()
+    }
+
+    /** Abre a tela de configuração, que já pede a permissão pelo Shizuku. */
+    @SuppressLint("StartActivityAndCollapseDeprecated")
+    private fun openSetup() {
+        val intent = Intent(this, MainActivity::class.java)
+            .putExtra(MainActivity.EXTRA_AUTO, true)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            startActivityAndCollapse(
+                PendingIntent.getActivity(this, 0, intent, PendingIntent.FLAG_IMMUTABLE)
+            )
+        } else {
+            @Suppress("DEPRECATION")
+            startActivityAndCollapse(intent)
+        }
     }
 
     private fun hasPermission() =
@@ -48,5 +60,9 @@ class DevModeTileService : TileService() {
             )
         }
         tile.updateTile()
+    }
+
+    companion object {
+        const val PREFS = "opcoes"
     }
 }

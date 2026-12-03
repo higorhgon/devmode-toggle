@@ -4,14 +4,14 @@ package io.github.higorhgon.devmodetoggle
  * Liga e desliga o modo desenvolvedor do jeito que apps como o gov.br checam:
  * `development_settings_enabled` e `adb_enabled` (mais a depuração por Wi-Fi).
  *
- * Ao desligar, guarda o estado da depuração USB/Wi-Fi em [saved] para restaurar
- * exatamente como estava ao religar.
+ * Ao desligar, zera o modo desenvolvedor e a depuração. Ao ligar, aplica o que estiver
+ * marcado em [AutoOptions]. As demais opções de desenvolvedor não são tocadas.
  */
 class DevModeToggle(
-    private val system: IntStore,
-    private val saved: IntStore,
+    private val system: SettingsStore,
+    private val options: () -> AutoOptions,
 ) {
-    fun isEnabled() = system.getInt(DEV, 0) == 1
+    fun isEnabled() = system.get(DEV) == "1"
 
     /** Inverte o estado e devolve o novo. */
     fun toggle(): Boolean {
@@ -20,21 +20,27 @@ class DevModeToggle(
     }
 
     fun disable() {
-        saved.putInt(ADB, system.getInt(ADB, 0))
-        optional { saved.putInt(ADB_WIFI, system.getInt(ADB_WIFI, 0)) }
-
-        optional { system.putInt(ADB_WIFI, 0) }
-        system.putInt(ADB, 0)
-        system.putInt(DEV, 0)
+        optional { system.put(ADB_WIFI, "0") }
+        system.put(ADB, "0")
+        system.put(DEV, "0")
     }
 
     fun enable() {
-        system.putInt(DEV, 1)
-        system.putInt(ADB, saved.getInt(ADB, 1))
-        optional { system.putInt(ADB_WIFI, saved.getInt(ADB_WIFI, 0)) }
+        system.put(DEV, "1")
+        applyOptions()
     }
 
-    // adb_wifi_enabled é oculta (Android 11+); algumas versões não deixam ler ou escrever.
+    /** Aplica as opções marcadas; só faz efeito com o modo desenvolvedor ligado. */
+    fun applyOptions() {
+        if (!isEnabled()) return
+        val o = options()
+        if (o.usbDebugging) system.put(ADB, "1")
+        if (o.wifiDebugging) optional { system.put(ADB_WIFI, "1") }
+        // Feature flag: o Android lê Settings.Global antes do override em persist.sys.fflag.override.*
+        if (o.disableChildProcessLimit) optional { system.put(MONITOR_PHANTOM_PROCS, "false") }
+    }
+
+    // Chaves ocultas: algumas versões não deixam escrever; o resto continua.
     private inline fun optional(block: () -> Unit) {
         try {
             block()
@@ -47,5 +53,6 @@ class DevModeToggle(
         const val DEV = "development_settings_enabled"
         const val ADB = "adb_enabled"
         const val ADB_WIFI = "adb_wifi_enabled"
+        const val MONITOR_PHANTOM_PROCS = "settings_enable_monitor_phantom_procs"
     }
 }
