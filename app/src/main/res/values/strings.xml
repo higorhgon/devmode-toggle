@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Modo dev</string>
+    <string name="tile_label">Modo dev</string>
+    <string name="ligado">Ligado</string>
+    <string name="desligado">Desligado</string>
+    <string name="sem_permissao">Sem permissão</string>
+    <string name="instrucao_permissao">Falta permissão. No PC rode: adb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS</string>
+</resources>

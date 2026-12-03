@@ -1,0 +1,18 @@
+### Android ###
+/local.properties
+/captures
+.externalNativeBuild
+
+### Gradle ###
+.gradle
+/build
+/app/build
+
+### JetBrains IDEs ###
+*.iml
+.idea
+
+### Local ###
+mise.local.toml
+*.jks
+*.keystore
